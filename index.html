@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
  #orders{gap:6px}
 }
 @media (max-width:899px){
- #dio{flex:0 0 auto;height:clamp(96px,15vh,160px);min-height:96px}
+ #dio{flex:0 0 auto;height:clamp(118px,15vh,160px);min-height:118px}
  #panel{flex:1 1 auto}
  #daily{font-size:12px;line-height:16px}
  #daily button{font-size:12px;min-height:30px;padding:4px 11px}
@@ -53245,8 +53245,6 @@ const pt=new THREE.PointLight(0xff9f43,2.6,7,2); pt.position.set(1.1,1.7,1.7); s
   const bp=new THREE.Mesh(new THREE.PlaneGeometry(13,8),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
   bp.position.set(0,.35,-4); bp.renderOrder=-1; scene.add(bp);
 })();
-const bench=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.42,.20,48),new THREE.MeshStandardMaterial({color:0x1c2431,roughness:.9,metalness:.1}));
-bench.position.y=-.26; scene.add(bench);
 const metal=new THREE.MeshStandardMaterial({color:0xd9a348,metalness:1,roughness:.24,emissive:0x2a1704,emissiveIntensity:.16});
 function toothedGear(teeth,rOut,rIn,depth,holeR){
   const step=Math.PI*2/teeth, sh=new THREE.Shape();
@@ -53260,25 +53258,37 @@ function toothedGear(teeth,rOut,rIn,depth,holeR){
   const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:14});
   g.center(); return g;
 }
-const gear=new THREE.Group();
-gear.add(new THREE.Mesh(toothedGear(14,.80,.62,.15,.26),metal));
-const hubRing=new THREE.Mesh(new THREE.TorusGeometry(.33,.055,14,40),metal); gear.add(hubRing);
-for(let i=0;i<3;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.30,.075,.11),metal);const a=i/3*Math.PI*2+.4;sp.position.set(Math.cos(a)*.47,Math.sin(a)*.47,0);sp.rotation.z=a;gear.add(sp);}
-const axle=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.30,24),new THREE.MeshStandardMaterial({color:0x9b7b3f,metalness:1,roughness:.35})); axle.rotation.x=Math.PI/2; gear.add(axle);
-gear.position.set(-.16,.80,0); gear.scale.setScalar(.92); scene.add(gear);
-const gear2=new THREE.Group(); gear2.add(new THREE.Mesh(toothedGear(11,.40,.30,.12,.13),metal));
-const axle2=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.22,18),metal); axle2.rotation.x=Math.PI/2; gear2.add(axle2);
-gear2.position.set(.86,.24,-.25); gear2.scale.setScalar(.9); scene.add(gear2);
-gear.position.set(0,.72,0); scene.add(gear);
+// the hero is the same gold art as the board, so the workshop and the parts match exactly
+function partSprite(src,size){
+  const t=new THREE.TextureLoader().load(src);
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  return m;
+}
+const gear=partSprite(ICONS_L[3],2.15); gear.position.set(-.12,.62,0); scene.add(gear);
+const gear2=partSprite(ICONS_L[4],1.20); gear2.position.set(.95,.20,-.30); scene.add(gear2);
 const dustGeo=new THREE.BufferGeometry(); const N=90; const pos=new Float32Array(N*3);
 for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*5;pos[i*3+1]=Math.random()*2.4;pos[i*3+2]=(Math.random()-.5)*2;}
 dustGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
 scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffd9a8,size:.035,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending})));
-function size(){const w=cv.clientWidth||360,h=cv.clientHeight||190;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+function layout(){
+  const w=cv.clientWidth||360,h=cv.clientHeight||190;
+  const top=46, free=Math.max(44,h-top);
+  const dpx=Math.min(free*0.92,w*0.34);
+  const ypx=top+free*0.52;
+  const wpp=3.27/h;                       // world units per pixel at the hero plane
+  const size=dpx*wpp;
+  gear.scale.setScalar(size/2.15);
+  gear.position.set(-0.04,.58-((ypx-h/2)*wpp),0);
+  gear2.scale.setScalar(size*0.55/1.20);
+  gear2.position.set(size*0.60,.58-((ypx+size*0.26-h/2)*wpp),-0.30);
+  gear.userData.y0=gear.position.y; gear2.userData.y0=gear2.position.y;
+}
+function size(){const w=cv.clientWidth||360,h=cv.clientHeight||190;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();layout();}
 size(); addEventListener('resize',size);
 let t0=performance.now(),kick=0;
 function dioKick(){kick=Math.min(2.6,kick+.62);}
-(function loop(){const t=(performance.now()-t0)/1000; kick*=.945; gear.rotation.z=-t*.38-kick; gear.position.y=.78+Math.sin(t*.8)*.045; gear2.rotation.z=t*.62; gear2.position.y=.22+Math.sin(t*.8+1.6)*.03; r.render(scene,cam); requestAnimationFrame(loop);})();
+(function loop(){const t=(performance.now()-t0)/1000; kick*=.945; gear.rotation.z=-t*.16-kick; gear.position.y=gear.userData.y0+Math.sin(t*.8)*.045; gear2.rotation.z=t*.24; gear2.position.y=gear2.userData.y0+Math.sin(t*.8+1.6)*.03; r.render(scene,cam); requestAnimationFrame(loop);})();
 
 /* ================= MERGE WORKS v0.3 logic ================= */
 const CHAIN=['Bolt','Screws','Gear','Mechanism','Engine'];
