@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 #daily button{min-height:26px;border:0;border-radius:6px;padding:3px 9px;font-size:9px;font-weight:900;letter-spacing:.06em;color:#20160a;background:#ffc76b}
 #daily.claimed{opacity:.6}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+.flycoin{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe6a8,#ff9f43 70%);z-index:70;pointer-events:none;transition:transform .62s cubic-bezier(.35,0,.25,1),opacity .62s}
 #coins.bump .c{animation:bump .38s cubic-bezier(.2,.8,.2,1)}
 .btn,.row button,#dailyBtn{position:relative;overflow:hidden}
 .holding::after{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:currentColor;opacity:.22;pointer-events:none;border-radius:inherit}
@@ -53381,6 +53382,14 @@ function holdTo(btn,ms,fn){
  btn._hold=true;btn.classList.add('holding');t0=performance.now();
  btn.addEventListener('pointerup',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('pointerleave',stop);
  raf=requestAnimationFrame(step);}
+function flyCoin(fromEl){
+ if(!fromEl)return;
+ const a=fromEl.getBoundingClientRect(),t=$('coins').getBoundingClientRect();
+ const d=document.createElement('span');d.className='flycoin';
+ d.style.left=(a.left+a.width/2)+'px';d.style.top=(a.top+a.height/2)+'px';
+ document.body.appendChild(d);
+ requestAnimationFrame(()=>{d.style.transform='translate('+(t.left+t.width/2-(a.left+a.width/2))+'px,'+(t.top+t.height/2-(a.top+a.height/2))+'px) scale(.55)';d.style.opacity='.25';});
+ setTimeout(()=>d.remove(),700);}
 function dropIn(el){
  if(!el)return;el.classList.remove('drop');void el.offsetWidth;el.classList.add('drop');
  setTimeout(()=>el.classList.remove('drop'),420);}
@@ -53426,6 +53435,7 @@ function deliver(s){
  S.coins+=gain;S.xp+=Math.round(o.r/8);
  ensureDaily();S.daily.got++;
  S.orders[s]=newOrder();
+ flyCoin(cardEls[s]);
  beep(660,.08);setTimeout(()=>beep(880,.12),80);
  const before=S.lvl;
  while(S.lvl<XP.length&&S.xp>=XP[S.lvl])S.lvl++;
