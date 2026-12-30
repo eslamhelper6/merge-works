@@ -24,18 +24,18 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 #orders{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .ord{position:relative;border-radius:13px;padding:7px 8px 6px;background:#151d28;border:1px solid #232e3c;min-height:86px;display:flex;flex-direction:column;gap:3px;transition:border-color .15s}
 .ord .oh{display:flex;align-items:center;gap:5px;min-width:0}
-.ord img{width:22px;height:22px;border-radius:6px;background:#0d131b;border:1px solid #232e3c;padding:1px;flex:0 0 auto}
-.ord .nm{font-size:9px;letter-spacing:.03em;color:#c3d3e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ord .ol{font-size:9px;color:var(--soft);letter-spacing:.03em}
-.ord .ol b{color:#e9f0fa;font-size:11px;font-weight:800}
+.ord img{width:26px;height:26px;border-radius:6px;background:#0d131b;border:1px solid #232e3c;padding:1px;flex:0 0 auto}
+.ord .nm{font-size:12px;letter-spacing:.03em;color:#c3d3e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ord .ol{font-size:12px;color:var(--soft);letter-spacing:.03em}
+.ord .ol b{color:#e9f0fa;font-size:13px;font-weight:800}
 .ord .of{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
-.ord .rew{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;color:var(--gold)}
+.ord .rew{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:var(--gold)}
 .ord .dl{display:none}
 .ord .pb{height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
 .ord .pb i{display:block;height:100%;background:#c99a4e;border-radius:2px;transition:width .2s}
 .ord.ready{border-color:#ffc76b;background:#20201a}
 .ord.ready .rew{display:none}
-.ord.ready .dl{display:inline-block;font-size:8.5px;font-weight:900;letter-spacing:.08em;color:#20160a;background:#ffc76b;border-radius:5px;padding:3px 7px}
+.ord.ready .dl{display:inline-block;font-size:11.5px;font-weight:900;letter-spacing:.08em;color:#20160a;background:#ffc76b;border-radius:5px;padding:3px 7px}
 .ord.ready .pb i{background:#ffc76b}
 #tipRow{display:flex;align-items:center;justify-content:center;min-height:14px}
 #hint{text-align:center;font-size:10px;letter-spacing:.05em;color:var(--soft);line-height:14px}
@@ -43,6 +43,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 #daily b{color:#e9f0fa;font-weight:800}
 #daily button{min-height:26px;border:0;border-radius:6px;padding:3px 9px;font-size:9px;font-weight:900;letter-spacing:.06em;color:#20160a;background:#ffc76b}
 #daily.claimed{opacity:.6}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+#coins.bump .c{animation:bump .38s cubic-bezier(.2,.8,.2,1)}
+.btn,.row button,#dailyBtn{position:relative;overflow:hidden}
+.holding::after{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);background:currentColor;opacity:.22;pointer-events:none;border-radius:inherit}
+@keyframes dropIn{0%{transform:scale(1.26);filter:brightness(1.55)}55%{transform:scale(.93);filter:brightness(1.05)}100%{transform:scale(1);filter:brightness(1)}}
+.cell.drop img{animation:dropIn .36s cubic-bezier(.2,.8,.2,1)}
 .pcell{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffc76b;pointer-events:none;animation:burst .5s ease-out forwards;z-index:4}
 @keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
 #tut{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(5,8,12,.86);padding:24px}
@@ -90,7 +96,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
  :root{--reserve:158px;--dioMin:76px}
  #hint{display:none}
  .ord{min-height:74px;padding:6px 7px 5px}
- .ord .nm{font-size:8.5px}
  .btn{min-height:50px;font-size:10.5px}
  .btn small{font-size:9px}
  #grid{padding:6px;gap:4px}
@@ -104,10 +109,23 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 @media (max-width:350px){
  #grid{gap:4px;padding:5px}
  .ord{padding:5px 6px 4px}
- .ord .nm{font-size:8px}
  #panel{padding:0 8px calc(8px + env(safe-area-inset-bottom))}
  #orders{gap:6px}
 }
+@media (max-width:899px){
+ #dio{flex:0 0 auto;height:clamp(96px,15vh,160px);min-height:96px}
+ #panel{flex:1 1 auto}
+ #daily{font-size:12px;line-height:16px}
+ #daily button{font-size:11.5px;min-height:30px;padding:4px 11px}
+ #orders{display:flex;flex-direction:column;gap:6px}
+ .ord{min-height:0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"oh ol . of" "pb pb pb pb";column-gap:8px;row-gap:5px;align-items:center;padding:6px 9px;border-radius:11px}
+ .ord .oh{grid-area:oh}
+ .ord .ol{grid-area:ol;white-space:nowrap}
+ .ord .pb{grid-area:pb}
+ .ord .of{grid-area:of;margin-top:0;gap:8px}
+ #gridWrap{flex:1 1 auto;min-height:0;container-type:size}
+}
+@supports (width:1cqw){@media (max-width:899px){#grid{width:min(100cqw,100cqh)}}}
 @media (min-width:900px){
  #panel{max-width:780px}
  #dio{min-height:150px;flex:0 0 auto;height:150px}
@@ -53340,9 +53358,35 @@ function drawOrders(){
   el.setAttribute('aria-label','Order: need '+o.n+' '+CHAIN[o.p]+', '+Math.min(h,o.n)+' of '+o.n+' on the board, reward '+gain+' coins'+(ready?'. Ready to deliver':''));
  }
 }
+/* ---------- motion ---------- */
+let coinShown=null,coinRaf=0;
+function showCoins(to){
+ const el=$('coinN');
+ if(coinShown===null||coinShown===to){coinShown=to;el.textContent=to;return;}
+ const from=coinShown;coinShown=to;cancelAnimationFrame(coinRaf);
+ const t0=performance.now(),dur=Math.min(620,200+Math.abs(to-from)*1.7);
+ const box=$('coins');box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump');
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+  el.textContent=Math.round(from+(to-from)*e);
+  if(k<1)coinRaf=requestAnimationFrame(step);else el.textContent=to;};
+ coinRaf=requestAnimationFrame(step);}
+function holdTo(btn,ms,fn){
+ if(btn._hold)return;
+ let raf=0,t0=0,fired=false;
+ const stop=()=>{cancelAnimationFrame(raf);btn.style.setProperty('--p',0);btn.classList.remove('holding');
+  btn.removeEventListener('pointerup',stop);btn.removeEventListener('pointercancel',stop);btn.removeEventListener('pointerleave',stop);
+  btn._hold=false;};
+ const step=t=>{const k=Math.min(1,(t-t0)/ms);btn.style.setProperty('--p',k.toFixed(3));
+  if(k<1)raf=requestAnimationFrame(step);else{fired=true;stop();fn();}};
+ btn._hold=true;btn.classList.add('holding');t0=performance.now();
+ btn.addEventListener('pointerup',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('pointerleave',stop);
+ raf=requestAnimationFrame(step);}
+function dropIn(el){
+ if(!el)return;el.classList.remove('drop');void el.offsetWidth;el.classList.add('drop');
+ setTimeout(()=>el.classList.remove('drop'),420);}
 function draw(){
  drawGrid();drawOrders();
- $('coinN').textContent=Math.round(S.coins);
+ showCoins(Math.round(S.coins));
  $('lvl').textContent='LV '+S.lvl;
  const need=XP[Math.min(S.lvl,XP.length-1)]-XP[S.lvl-1], got=S.xp-XP[S.lvl-1];
  $('xpbar').style.width=(S.lvl>=XP.length?100:Math.max(0,Math.min(100,got/need*100)))+'%';
@@ -53363,7 +53407,7 @@ function tap(i){
  if(a===b&&a===CHAIN.length-1){S.sel=-1;toast('Engine is already max level');beep(200,.1,'sine');drawGrid();return;}
  if(a===b&&a<CHAIN.length-1){cells[i]=a+1;cells[S.sel]=-1;S.sel=-1;save();
   beep(520+a*90,.1);draw();
-  burst(grid.children[i]);
+  burst(grid.children[i]);dropIn(grid.children[i]);
   grid.children[i].classList.add('pop','flash');
   setTimeout(()=>{grid.children[i].classList.remove('pop');grid.children[i].classList.remove('flash');},520);
   return;}
@@ -53397,14 +53441,16 @@ function openSheet(kind){
    const row=document.createElement('div');row.className='row';
    row.innerHTML='<div class="info"><div class="t">'+it.name+'</div><div class="d">'+it.desc+'</div></div>';
    const btn=document.createElement('button');btn.innerHTML='<span class="c"></span>'+it.price;btn.disabled=S.coins<it.price;
-   btn.addEventListener('click',()=>buy(it.id));row.appendChild(btn);b.appendChild(row);});
+   btn.addEventListener('pointerdown',e=>{e.preventDefault();holdTo(btn,420,()=>buy(it.id));});
+   btn.addEventListener('click',e=>{if(e.detail===0)buy(it.id);});row.appendChild(btn);b.appendChild(row);});
  }else{
   Object.keys(UP).forEach(k=>{
    const u=UP[k],lv=S.up[k],cost=u.cost(lv);
    const row=document.createElement('div');row.className='row';
    row.innerHTML='<div class="info"><div class="t">'+u.name+'<span class="lvlchip">LV '+lv+'</span></div><div class="d">'+u.desc+'</div></div>';
    const btn=document.createElement('button');btn.innerHTML='<span class="c"></span>'+cost;btn.disabled=S.coins<cost;
-   btn.addEventListener('click',()=>buyUp(k));row.appendChild(btn);b.appendChild(row);});
+   btn.addEventListener('pointerdown',e=>{e.preventDefault();holdTo(btn,420,()=>buyUp(k));});
+   btn.addEventListener('click',e=>{if(e.detail===0)buyUp(k);});row.appendChild(btn);b.appendChild(row);});
  }
  $('sheet').classList.add('on');}
 function buy(id){
@@ -53443,10 +53489,12 @@ function drawDaily(){
  if(d.claimed){txt.innerHTML='<b>DAILY</b> · done for today';btn.style.display='none';}
  else if(d.got>=d.need){txt.innerHTML='<b>DAILY</b> · all '+d.need+' delivered';btn.style.display='';btn.textContent='CLAIM 300';}
  else{txt.innerHTML='<b>DAILY</b> · deliver '+d.need+' orders · '+d.got+'/'+d.need;btn.style.display='none';}}
-$('dailyBtn').addEventListener('click',()=>{
+function claimDaily(){
  ensureDaily();const d=S.daily;
  if(d.claimed||d.got<d.need)return;
- d.claimed=true;S.coins+=300;beep(900,.14);toast('Daily reward · +300');save();draw();});
+ d.claimed=true;S.coins+=300;beep(900,.14);toast('Daily reward · +300');save();draw();}
+$('dailyBtn').addEventListener('pointerdown',e=>{e.preventDefault();holdTo($('dailyBtn'),520,claimDaily);});
+$('dailyBtn').addEventListener('click',e=>{if(e.detail===0)claimDaily();});
 $('tutBtn').addEventListener('click',()=>{$('tut').classList.remove('on');S.tut=true;save();drawDaily();});
 /* ---------- tick ---------- */
 setInterval(()=>{
