@@ -58,7 +58,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 #tutCard h2{margin:0 0 10px;font-size:13px;letter-spacing:.1em;color:#ffc76b}
 #tutCard ol{margin:0 0 14px;padding-left:18px;color:#cfe0f5;font-size:11.5px;line-height:1.7}
 #tutCard button{width:100%;min-height:46px;border:0;border-radius:11px;background:#ffbe57;color:#20160a;font-weight:900;font-size:12px;letter-spacing:.06em}
-#gridWrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+#gridWrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
 #grid{width:min(100%,366px,calc(100dvh - var(--reserve)));aspect-ratio:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:5px;padding:7px;border-radius:18px;background:#0e141c;border:1px solid #1f2836}
 .cell{position:relative;border-radius:8px;background:#0b1119;border:1px solid #161e29;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cell.has{background:#131c27;border-color:#2a3646}
@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .btn.gen{flex:1.25;background:#1b2736;border-color:#31445c}
 .btn:disabled{background:#141b24;border-color:#212a36;color:#7d8fa4}
 .btn:disabled small{color:#6f8093}
-#toast{position:fixed;left:50%;top:200px;transform:translateX(-50%) translateY(-8px);background:#111823;border:1px solid #2a3444;color:#e9f0fa;font-size:12px;font-weight:700;padding:9px 14px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:30}
+#toast{position:fixed;left:50%;top:50px;transform:translateX(-50%) translateY(-8px);background:#111823;border:1px solid #2a3444;color:#e9f0fa;font-size:12px;font-weight:700;padding:9px 14px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:30}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #sheet{position:fixed;inset:0;z-index:40;display:none;background:rgba(5,8,12,.62)}
 #sheet.on{display:block}
@@ -124,12 +124,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
  .ord .ol{grid-area:ol;white-space:nowrap}
  .ord .pb{grid-area:pb}
  .ord .of{grid-area:of;margin-top:0;gap:8px}
- #gridWrap{flex:1 1 auto;min-height:0;container-type:size}
 }
-@supports (width:1cqw){@media (max-width:899px){#grid{width:min(100cqw,100cqh)}}}
+@supports (width:1cqw){#grid{width:min(100cqw,100cqh)}}
 @media (min-width:900px){
  #panel{max-width:780px}
- #dio{min-height:150px;flex:0 0 auto;height:150px}
+ #dio{min-height:150px;flex:0 0 auto;height:200px}
  #panel{display:grid;grid-template-columns:250px 1fr;grid-template-rows:auto 1fr auto;gap:14px;flex:1 1 auto;padding:0 20px calc(18px + env(safe-area-inset-bottom))}
  #tipRow{grid-column:1;grid-row:1;justify-content:flex-start}
  #orders{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:10px;align-content:start}
@@ -53219,7 +53218,7 @@ r.setClearColor(0x0c1016,0);
 r.setPixelRatio(Math.min(2,devicePixelRatio||1));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(34,2,.1,60);
-cam.position.set(0,1.1,6.2); cam.lookAt(0,.55,0);
+cam.position.set(0,1.02,5.35); cam.lookAt(0,.58,0);
 scene.add(new THREE.HemisphereLight(0x9fc4ff,0x120e08,.9));
 // procedural env map so the metal actually reflects something
 (function(){
@@ -53246,8 +53245,8 @@ const pt=new THREE.PointLight(0xff9f43,2.6,7,2); pt.position.set(1.1,1.7,1.7); s
   const bp=new THREE.Mesh(new THREE.PlaneGeometry(13,8),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
   bp.position.set(0,.35,-4); bp.renderOrder=-1; scene.add(bp);
 })();
-const bench=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,.22,48),new THREE.MeshStandardMaterial({color:0x2a3444,roughness:.85,metalness:.15}));
-bench.position.y=-.12; scene.add(bench);
+const bench=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.42,.20,48),new THREE.MeshStandardMaterial({color:0x1c2431,roughness:.9,metalness:.1}));
+bench.position.y=-.26; scene.add(bench);
 const metal=new THREE.MeshStandardMaterial({color:0xd9a348,metalness:1,roughness:.24,emissive:0x2a1704,emissiveIntensity:.16});
 function toothedGear(teeth,rOut,rIn,depth,holeR){
   const step=Math.PI*2/teeth, sh=new THREE.Shape();
@@ -53277,8 +53276,9 @@ dustGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
 scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffd9a8,size:.035,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending})));
 function size(){const w=cv.clientWidth||360,h=cv.clientHeight||190;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 size(); addEventListener('resize',size);
-let t0=performance.now();
-(function loop(){const t=(performance.now()-t0)/1000; gear.rotation.z=-t*.38; gear.position.y=.78+Math.sin(t*.8)*.045; gear2.rotation.z=t*.62; gear2.position.y=.22+Math.sin(t*.8+1.6)*.03; r.render(scene,cam); requestAnimationFrame(loop);})();
+let t0=performance.now(),kick=0;
+function dioKick(){kick=Math.min(2.6,kick+.62);}
+(function loop(){const t=(performance.now()-t0)/1000; kick*=.945; gear.rotation.z=-t*.38-kick; gear.position.y=.78+Math.sin(t*.8)*.045; gear2.rotation.z=t*.62; gear2.position.y=.22+Math.sin(t*.8+1.6)*.03; r.render(scene,cam); requestAnimationFrame(loop);})();
 
 /* ================= MERGE WORKS v0.3 logic ================= */
 const CHAIN=['Bolt','Screws','Gear','Mechanism','Engine'];
@@ -53416,7 +53416,7 @@ function tap(i){
  if(a===b&&a===CHAIN.length-1){S.sel=-1;toast('Engine is already max level');beep(200,.1,'sine');drawGrid();return;}
  if(a===b&&a<CHAIN.length-1){cells[i]=a+1;cells[S.sel]=-1;S.sel=-1;save();
   beep(520+a*90,.1);draw();
-  burst(grid.children[i]);dropIn(grid.children[i]);
+  burst(grid.children[i]);dropIn(grid.children[i]);try{dioKick();}catch(e){}
   grid.children[i].classList.add('pop','flash');
   setTimeout(()=>{grid.children[i].classList.remove('pop');grid.children[i].classList.remove('flash');},520);
   return;}
@@ -53435,7 +53435,7 @@ function deliver(s){
  S.coins+=gain;S.xp+=Math.round(o.r/8);
  ensureDaily();S.daily.got++;
  S.orders[s]=newOrder();
- flyCoin(cardEls[s]);
+ flyCoin(cardEls[s]);try{dioKick();}catch(e){}
  beep(660,.08);setTimeout(()=>beep(880,.12),80);
  const before=S.lvl;
  while(S.lvl<XP.length&&S.xp>=XP[S.lvl])S.lvl++;
